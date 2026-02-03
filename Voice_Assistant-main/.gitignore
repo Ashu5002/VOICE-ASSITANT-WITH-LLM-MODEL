@@ -1,0 +1,36 @@
+# Byte-compiled files
+__pycache__/
+*.py[cod]
+*.log
+
+# Virtual environment
+venv/
+.env/
+voice/
+voice
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs and cache
+logs/
+*.log
+*.tmp
+
+# Docker ignore
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# Configs
+config.yaml
+secrets.yaml
+
+# Environment variables
+.env
+
+# Flask cache
+instance/
+voice-assistant
+Notebbok\Final-Voice-assistant-notebook.ipynb
+D:\Projects\Voice-Assistant\Voice_Assistant\Notebbok

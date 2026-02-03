@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic AI Voice Assistant</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <div class="chat-sidebar">
+            <div class="sidebar-label">CONVERSATION LOG</div>
+            <div class="chat-box" id="chat-box"></div>
+        </div>
+
+        <div class="main-stage">
+            <div class="visualizer-hub">
+    <div class="dynamic-ring"></div>
+    
+    <div class="logo-core">
+        <img src="/static/css/Ap.png" alt="AP Logo" class="brand-logo">
+    </div>
+</div>
+
+            <div class="branding-group">
+                <h1 class="main-title">CLASSIC AI VOICE ASSISTANT</h1>
+                <div id="status-display" class="status-ready">READY</div>
+            </div>
+
+            <div class="control-row">
+                <button id="start-btn" class="nav-btn btn-green">Speak</button>
+                <button id="interrupt-btn" class="nav-btn btn-yellow">Interrupt</button>
+                <button id="exit-btn" class="nav-btn btn-blue">Exit Mode</button>
+                <button id="quit-btn" class="nav-btn btn-red">Quit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const statusText = document.getElementById('status-display');
+        const hub = document.querySelector('.visualizer-hub');
+
+        function addMessage(type, message) {
+            const div = document.createElement('div');
+            div.className = type === 'user' ? 'user-msg' : 'bot-msg';
+            div.innerText = type === 'user' ? `You: ${message}` : `Assistant: ${message}`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'en-US';
+
+        recognition.onstart = () => { 
+            statusText.innerText = "LISTENING..."; 
+            statusText.className = "status-listening";
+            hub.classList.add('active'); 
+        };
+        recognition.onend = () => { 
+            statusText.innerText = "READY"; 
+            statusText.className = "status-ready";
+            hub.classList.remove('active'); 
+        };
+
+        recognition.onresult = async (event) => {
+            const input = event.results[0][0].transcript;
+            addMessage('user', input);
+            const res = await fetch('/process_input', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_input: input })
+            });
+            const data = await res.json();
+            addMessage('assistant', data.response);
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(data.response));
+        };
+
+        document.getElementById('start-btn').addEventListener('click', () => recognition.start());
+        document.getElementById('interrupt-btn').addEventListener('click', () => {
+            fetch('/interrupt', { method: 'POST' });
+            window.speechSynthesis.cancel();
+            addMessage('assistant', "Interrupted.");
+        });
+        document.getElementById("exit-btn").addEventListener("click", () => {
+            fetch("/exit", { method: "POST" }).then(r => r.json()).then(d => {
+                addMessage("assistant", d.response);
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(d.response));
+            });
+        });
+        document.getElementById('quit-btn').addEventListener('click', async () => {
+            const res = await fetch('/stop', { method: 'POST' });
+            const data = await res.json();
+            window.location.href = data.redirect;
+        });
+    </script>
+</body>
+</html>

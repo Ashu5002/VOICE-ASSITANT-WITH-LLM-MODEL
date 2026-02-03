@@ -1,0 +1,237 @@
+/* Base Setup */
+:root {
+    --bg-deep: #05070a;
+    --sidebar-bg: rgba(255, 255, 255, 0.04);
+    --neon-cyan: #00f2ff;
+    --neon-magenta: #ff00e6;
+    --neon-yellow: #ffd700;
+    --neon-green: #39ff14;
+    --neon-red: #ff3131;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: var(--bg-deep);
+    color: white;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    overflow: hidden;
+}
+
+.dashboard-wrapper {
+    display: flex;
+    height: 100vh;
+    background: radial-gradient(circle at 60% 50%, #10162b 0%, #05070a 100%);
+}
+
+/* --- Sidebar Styling --- */
+.chat-sidebar {
+    width: 280px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.sidebar-label {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: var(--neon-cyan);
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.chat-box {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: none; 
+}
+
+.chat-box::-webkit-scrollbar { display: none; }
+
+.user-msg, .bot-msg {
+    font-size: 0.85rem;
+    padding: 10px;
+    border-radius: 4px;
+    max-width: 90%;
+    line-height: 1.4;
+}
+
+.user-msg {
+    align-self: flex-start;
+    color: var(--neon-cyan);
+    border-left: 2px solid var(--neon-cyan);
+    background: rgba(0, 242, 255, 0.05);
+}
+
+.bot-msg {
+    align-self: flex-start;
+    color: #e0e0e0;
+    border-left: 2px solid rgba(255,255,255,0.3);
+}
+
+/* --- Main Visualizer Stage --- */
+.main-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.visualizer-hub {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+/* LAYER 1: The Outer Atmospheric Glow */
+.visualizer-hub::before {
+    content: '';
+    position: absolute;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 242, 255, 0.05) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+}
+
+/* LAYER 2: The Main Dynamic Ring (Clockwise) */
+.dynamic-ring {
+    position: absolute;
+    width: 420px; 
+    height: 420px;
+    border-radius: 50%;
+    border: 6px solid transparent;
+    border-top-color: var(--neon-cyan);
+    border-right-color: var(--neon-magenta);
+    border-bottom-color: var(--neon-yellow);
+    filter: drop-shadow(0 0 25px var(--neon-cyan));
+    animation: spin 3s linear infinite;
+    z-index: 2;
+}
+
+/* LAYER 3: The Inner Counter-Ring (Hidden Checkerboard fix) */
+.visualizer-hub::after {
+    content: '';
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-left: 2px solid var(--neon-green);
+    border-right: 2px solid var(--neon-cyan);
+    animation: spin 2s linear infinite reverse;
+    opacity: 0.5;
+    z-index: 1;
+}
+
+/* --- LOGO CORE: The Center Piece --- */
+.logo-core {
+    position: relative;
+    width: 320px; 
+    height: 320px;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%; 
+    overflow: hidden; 
+    background: radial-gradient(circle, #0a0e1a 40%, transparent 100%); 
+    box-shadow: 0 0 60px rgba(255, 215, 0, 0.2), inset 0 0 40px rgba(0,0,0,0.8);
+}
+
+.brand-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    
+    /* THE FIX: Blends out the checkerboard/white */
+    mix-blend-mode: screen; 
+    
+    /* Scale and Glow */
+    transform: scale(1.65); 
+    filter: brightness(1.2) contrast(1.1) drop-shadow(0 0 15px var(--neon-yellow));
+}
+
+/* --- Animations --- */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.05); opacity: 0.6; }
+}
+
+/* Listening State - Hyper Speed */
+.visualizer-hub.active .dynamic-ring {
+    animation: spin 0.8s linear infinite;
+    border-top-color: var(--neon-green);
+    filter: drop-shadow(0 0 40px var(--neon-green));
+}
+
+/* --- Typography & Buttons --- */
+.branding-group {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.main-title {
+    font-size: 2rem;
+    letter-spacing: 10px;
+    font-weight: 300;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+}
+
+#status-display {
+    font-size: 1.2rem;
+    letter-spacing: 6px;
+    font-weight: bold;
+}
+
+.status-ready { color: var(--neon-green); text-shadow: 0 0 10px rgba(57, 255, 20, 0.5); }
+.status-listening { color: var(--neon-red); text-shadow: 0 0 15px var(--neon-red); }
+
+.control-row {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-btn {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 14px 35px;
+    border-radius: 40px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-green { border-color: var(--neon-green); color: var(--neon-green); }
+.btn-yellow { border-color: var(--neon-yellow); color: var(--neon-yellow); }
+.btn-blue { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+.btn-red { border-color: var(--neon-red); color: var(--neon-red); }
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}

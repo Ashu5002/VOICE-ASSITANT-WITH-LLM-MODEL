@@ -1,0 +1,12 @@
+Flask
+python-vlc
+requests
+comtypes
+langchain_core 
+langchain_community 
+langchain_groq 
+SpeechRecognition 
+pyttsx3 
+yt-dlp 
+gunicorn
+py-espeak-ng
